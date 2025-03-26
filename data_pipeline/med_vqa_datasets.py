@@ -62,13 +62,23 @@ def collate_fn(batch):
 
 #  Mapping answers to labels
 def map_answer_to_label(annotations):
-    answers = set()
-    for sample in annotations:
-        answers.add(sample["answer"])
-    answers = list(answers)
+    if os.path.exists('../ans2label.json') and os.path.exists('../label2ans.json'):
+        answer2label, label2answer = map_answer_to_label(annotations)
 
-    answer2label = {answer: label for label, answer in enumerate(answers)}
-    label2answer = {label: answer for answer, label in answer2label.items()}
+        answer2label = json.load(open('ans2label.json'))
+        label2answer = json.load(open('label2ans.json'))
+        print("inside this ")
+    else:
+        answers = set()
+        for sample in annotations:
+            answers.add(sample["answer"])
+        answers = list(answers)
+
+        answer2label = {answer: label for label, answer in enumerate(answers)}
+        label2answer = {label: answer for answer, label in answer2label.items()}
+        json.dump(answer2label, open('ans2label.json', 'w'))
+        json.dump(label2answer, open('label2ans.json', 'w'))
+
     return answer2label, label2answer
 
 if __name__ == '__main__':

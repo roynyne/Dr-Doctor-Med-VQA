@@ -22,6 +22,11 @@ The baseline Med-VQA model follows this pipeline:
 
 **Text Embedding**: Embeds the medical question using BioBERT, a domain-specific BERT variant trained on biomedical text.
 
-**Multimodal Fusion**: Combines both visual and textual features to generate a meaningful representation.
+**Multimodal Fusion**: Combines both visual and textual features to generate a meaningful representation by concatenating the image and text features
 
 **Answer Prediction**: Uses a fully connected neural network to predict the answer based on the fused features.
+
+# Run the Baseline model
+- step 1: Download the VQA-RAD dataset and keep in the data folder. If data folder is not present make a data folder and then keep tthe vqa data folder inside
+- step 2: pip install -r requirements.txt
+- setp 3: python train.py

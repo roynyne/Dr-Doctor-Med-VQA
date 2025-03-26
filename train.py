@@ -6,7 +6,7 @@ from torch.optim.lr_scheduler import StepLR
 from torchvision import transforms
 from tqdm import tqdm
 
-from data_pipeline import MedVQADataset, collate_fn
+from data_pipeline import MedVQADataset, collate_fn, map_answer_to_label
 from model import MedVQA
 
 # Function to initialize the model
@@ -116,7 +116,7 @@ def train_and_evaluate(model, train_loader, val_loader, criterion, optimizer, sc
 # Main function to prepare everything and start training
 def main(train_dataset, val_dataset, num_epochs=10, batch_size=32, learning_rate=1e-4, device=None):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu") if device is None else device
-    
+    # device = 'cpu'
     # DataLoaders
     # train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
     # val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
@@ -155,15 +155,19 @@ if __name__ == "__main__":
         transforms.ToTensor(),
         transforms.Normalize(mean=[0.5], std=[0.5])
     ])
+
+    # check if mapping file is present
+
     ans2label, label2ans = map_answer_to_label(annotations)
-    json.dump(ans2label, open('ans2label.json', 'w'))
-    json.dump(label2ans, open('label2ans.json', 'w'))
+    # json.dump(ans2label, open('ans2label.json', 'w'))
+    # json.dump(label2ans, open('label2ans.json', 'w'))
 
     # if not os.path.exists('ans2label.json') or not os.path.exists('label2ans.json'):
     #     ans2label, label2ans = map_answer_to_label(annotations)
 
     #     json.dump(ans2label, open('ans2label.json', 'w'))
     #     json.dump(label2ans, open('label2ans.json', 'w'))
+
 
     # ans2label = json.load(open('ans2label.json'))
     # label2ans = json.load(open('label2ans.json'))
