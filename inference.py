@@ -2,7 +2,7 @@ import torch
 import torchvision.transforms as transforms
 from PIL import Image
 from transformers import AutoTokenizer
-from test_code import MedVQA # Ensure the model script is imported
+from model import MedVQA # Ensure the model script is imported
 
 # Load trained model
 MODEL_PATH = "./models/medvqa_epoch_10.pth"  # Update with your checkpoint path
