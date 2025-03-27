@@ -62,13 +62,12 @@ def collate_fn(batch):
 
 #  Mapping answers to labels
 def map_answer_to_label(annotations):
-    if os.path.exists('../ans2label.json') and os.path.exists('../label2ans.json'):
-        answer2label, label2answer = map_answer_to_label(annotations)
-
+    if os.path.exists('ans2label.json') and os.path.exists('label2ans.json'):
+        print("inside")
         answer2label = json.load(open('ans2label.json'))
         label2answer = json.load(open('label2ans.json'))
-        print("inside this ")
     else:
+        print("did not read json file")
         answers = set()
         for sample in annotations:
             answers.add(sample["answer"])
