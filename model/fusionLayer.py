@@ -1,10 +1,20 @@
 import torch
 import torch.nn as nn
 
-# Fusion Model
+# Attention-enhanced Fusion Model
 class FusionModel(nn.Module):
     def __init__(self, img_feat_dim=512, text_feat_dim=512, fusion_dim=512):
         super(FusionModel, self).__init__()
+
+        # Attention mechanism
+        self.attention = nn.Sequential(
+            nn.Linear(img_feat_dim + text_feat_dim, 256),
+            nn.Tanh(),
+            nn.Linear(256, 1),
+            nn.Sigmoid()  # Produces attention weight between 0 and 1
+        )
+
+        # Fusion layer
         self.fusion = nn.Sequential(
             nn.Linear(img_feat_dim + text_feat_dim, fusion_dim),
             nn.BatchNorm1d(fusion_dim),
@@ -13,8 +23,12 @@ class FusionModel(nn.Module):
         )
 
     def forward(self, img_feat, text_feat):
-        fused_feat = torch.cat((img_feat, text_feat), dim=1)
-        return self.fusion(fused_feat)  # (batch_size, fusion_dim)
+        combined = torch.cat((img_feat, text_feat), dim=1)  # (B, 1024)
+
+        attn_weight = self.attention(combined)  # (B, 1)
+        attended_feat = combined * attn_weight  # Apply scalar attention
+
+        return self.fusion(attended_feat)  # (B, fusion_dim)
 
 
 class ClassificationLayer(nn.Module):

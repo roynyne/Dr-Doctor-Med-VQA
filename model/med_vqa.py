@@ -13,7 +13,7 @@ class MedVQA(nn.Module):
         self.classification_layer = ClassificationLayer(fusion_feat_dim=fusion_hidden_dim, num_classes=num_classes)
 
     def forward(self, images, input_ids, attention_mask):
-        image_features = self.image_encoder(images)
+        image_features, spatial_features = self.image_encoder(images) #Modified: Adding spatial_features for visualization later.
         text_features = self.text_encoder(input_ids, attention_mask)
         fused_features = self.fusion_model(image_features, text_features)
         return self.classification_layer(fused_features)  # Returns logits
