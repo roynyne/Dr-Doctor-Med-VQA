@@ -49,13 +49,13 @@ def infer(image_path, question):
     return predicted_class  # Map this to the answer label
 
 # Run inference on an X-ray image and a medical question
-# image_path = "./synpic676.jpg"  # test  X-ray image path
-image_path = "./image.jpg"  # test  X-ray image path
+image_path = "./synpic676.jpg"  # test  X-ray image path
+# image_path = "./image.jpg"  # test  X-ray image path
 
-# question = "Is the lungs infected?"  # test question
-# question = "What is the diagnosis?"  # test question
-question = "Is there any abnormality in the image?"  # test question
+question = "Is the lungs infected?"  # test question
+question = "What is the diagnosis?"  # test question
+# question = "Is there any abnormality in the image?"  # test question
 import json
-label2ans = json.load(open('./label2ans.json'))
+label2ans = json.load(open('./slakelabel2ans.json'))
 predicted_label = infer(image_path, question)
 print(f"Predicted Answer Label: {label2ans[str(predicted_label)]}")
