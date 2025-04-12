@@ -6,8 +6,18 @@ from torch.optim.lr_scheduler import StepLR
 from torchvision import transforms
 from tqdm import tqdm
 
-from data_pipeline import MedVQADataset, collate_fn, map_answer_to_label
+from data_pipeline import MedVQADataset, collate_fn, map_answer_to_label, SlakeDataset
 from model import MedVQA
+
+import wandb
+wandb.login(key = "59c8ba741ecb3465462d6e2eb6a1fd644d719a37")
+
+wandb.init(
+  
+    project = "MedVQA-with-softattention-resnet18",
+    name = "exp-mha-resnet",
+  
+)
 
 # Function to initialize the model
 def initialize_model(image_feat_dim=512, text_feat_dim=512, fusion_hidden_dim=512, num_classes=557):
@@ -110,8 +120,9 @@ def train_and_evaluate(model, train_loader, val_loader, criterion, optimizer, sc
 
         # Save the model checkpoint
         save_model_checkpoint(model, epoch)
-
+        wandb.log({"acc": accuracy, "loss": avg_loss})
     print("Training completed!")
+    wandb.finish()
 
 # Main function to prepare everything and start training
 def main(train_dataset, val_dataset, num_epochs=10, batch_size=32, learning_rate=1e-4, device=None):
@@ -139,15 +150,17 @@ if __name__ == "__main__":
     import json
 
     text_tokenizer = AutoTokenizer.from_pretrained("microsoft/BiomedNLP-PubMedBERT-base-uncased-abstract")
+   ################################################################### 
+   ## uncomment when training the model using vqa rad dataset  
+    # # Define paths
+    # DATASET_PATH = "./data/vqa"
+    # IMAGE_PATH = os.path.join(DATASET_PATH, "image")
+    # ANNOTATION_FILE = os.path.join(DATASET_PATH, "question-answer.json")
     
-    # Define paths
-    DATASET_PATH = "./data/vqa"
-    IMAGE_PATH = os.path.join(DATASET_PATH, "image")
-    ANNOTATION_FILE = os.path.join(DATASET_PATH, "question-answer.json")
-    
-    with open(ANNOTATION_FILE, "r") as file:
-        annotations = json.load(file)
-    print(f"Number of samples: {len(annotations)}")
+    # with open(ANNOTATION_FILE, "r") as file:
+    #     annotations = json.load(file)
+    # print(f"Number of samples: {len(annotations)}")
+    ####################################################################
     
     # Define image transformations
     image_transform = transforms.Compose([
@@ -157,8 +170,8 @@ if __name__ == "__main__":
     ])
 
     # check if mapping file is present
-
-    ans2label, label2ans = map_answer_to_label(annotations)
+    
+    # ans2label, label2ans = map_answer_to_label(annotations)
     # json.dump(ans2label, open('ans2label.json', 'w'))
     # json.dump(label2ans, open('label2ans.json', 'w'))
 
@@ -173,13 +186,33 @@ if __name__ == "__main__":
     # label2ans = json.load(open('label2ans.json'))
 
     # Create dataset and dataloader
-    dataset = MedVQADataset(annotations, IMAGE_PATH, text_tokenizer, ans2label, image_transform)
+    DATASET_PATH = "./data/slake"
+    IMAGE_PATH = os.path.join(DATASET_PATH,'imgs')
+    TRAIN_ANNOTATION = os.path.join(DATASET_PATH,'train_valid.json')
+    VALID_ANNOTATION = os.path.join(DATASET_PATH,"validate_valid.json")
 
-    train_size = int(0.8 * len(dataset))
-    val_size = len(dataset) - train_size
-    print(train_size, val_size)
+    with open(TRAIN_ANNOTATION, "r", encoding="utf-8") as file:
+        train_annotations = json.load(file)
 
-    train_dataset, val_dataset = torch.utils.data.random_split(dataset, [train_size, val_size])
+
+    with open(VALID_ANNOTATION, "r", encoding="utf-8") as file:
+        valid_annotations = json.load(file)
+    
+    filtered_train_annotations = [annotation for annotation in train_annotations if annotation['q_lang'] == "en"]
+    filtered_valid_annotations = [annotation for annotation in valid_annotations if annotation['q_lang'] == "en"]
+    
+    ans2label, label2ans = map_answer_to_label(filtered_train_annotations)
+
+
+    train_dataset = SlakeDataset(filtered_train_annotations, IMAGE_PATH, text_tokenizer, ans2label, image_transform)
+    val_dataset = SlakeDataset(filtered_valid_annotations, IMAGE_PATH, text_tokenizer, ans2label, image_transform)
+
+    # train_size = int(0.8 * len(dataset))
+    # val_size = len(dataset) - train_size
+    
+    # print(train_size, val_size)
+
+    # train_dataset, val_dataset = torch.utils.data.random_split(dataset, [train_size, val_size])
     
     train_loader = DataLoader(train_dataset, batch_size=8, shuffle=True, collate_fn=collate_fn)
     val_loader = DataLoader(val_dataset, batch_size=8, shuffle=False, collate_fn=collate_fn)
@@ -190,5 +223,7 @@ if __name__ == "__main__":
     model = MedVQA().to(device)
 
     # Train model
-    main(train_dataset, val_dataset)
+    main(train_dataset=train_dataset,val_dataset=val_dataset, num_epochs=10)
+
+    
     
