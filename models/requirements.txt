@@ -1,0 +1,1 @@
+Use the google link to download the model weight file "medvqa_epoch_10.pth" and "BioMedNLP" file and keep the files in the models folder.  
