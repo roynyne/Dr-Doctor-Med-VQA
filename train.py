@@ -7,7 +7,7 @@ from torchvision import transforms
 from tqdm import tqdm
 
 from data_pipeline import MedVQADataset, collate_fn, map_answer_to_label, SlakeDataset
-from model import MedVQA
+from med_model import MedVQA
 
 import wandb
 wandb.login(key = "59c8ba741ecb3465462d6e2eb6a1fd644d719a37")

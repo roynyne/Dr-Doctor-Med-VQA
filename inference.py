@@ -2,7 +2,7 @@ import torch
 import torchvision.transforms as transforms
 from PIL import Image
 from transformers import AutoTokenizer
-from model import MedVQA # Ensure the model script is imported
+from med_model import MedVQA # Ensure the model script is imported
 
 # Load trained model
 MODEL_PATH = "./models/medvqa_epoch_10.pth"  # Update with your checkpoint path
@@ -48,14 +48,27 @@ def infer(image_path, question):
 
     return predicted_class  # Map this to the answer label
 
-# Run inference on an X-ray image and a medical question
-image_path = "./synpic676.jpg"  # test  X-ray image path
-# image_path = "./image.jpg"  # test  X-ray image path
+# Inference function
+def infer_tensor(image_tensor, question):
+    image_tensor = preprocess_image(image_path)
+    input_ids, attention_mask = preprocess_question(question)
 
-question = "Is the lungs infected?"  # test question
-question = "What is the diagnosis?"  # test question
-# question = "Is there any abnormality in the image?"  # test question
-import json
-label2ans = json.load(open('./slakelabel2ans.json'))
-predicted_label = infer(image_path, question)
-print(f"Predicted Answer Label: {label2ans[str(predicted_label)]}")
+    with torch.no_grad():
+        logits = model(image_tensor, input_ids, attention_mask)
+        predicted_class = torch.argmax(logits, dim=1).item()
+
+    return predicted_class  # Map this to the answer label
+
+
+if __name__ == "__main__":
+    # Run inference on an X-ray image and a medical question
+    image_path = "./synpic676.jpg"  # test  X-ray image path
+    # image_path = "./image.jpg"  # test  X-ray image path
+
+    # question = "Is the lungs infected?"  # test question
+    question = "What is the diagnosis?"  # test question
+    # question = "Is there any abnormality in the image?"  # test question
+    import json
+    label2ans = json.load(open('./slakelabel2ans.json'))
+    predicted_label = infer(image_path, question)
+    print(f"Predicted Answer Label: {label2ans[str(predicted_label)]}")
