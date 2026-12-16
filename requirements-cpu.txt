@@ -1,0 +1,8 @@
+﻿# CPU-only install (no GPU needed). Install PyTorch first:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# then:
+#   pip install -r requirements-cpu.txt
+transformers>=4.49
+opencv-python-headless
+matplotlib
+pillow

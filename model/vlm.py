@@ -41,7 +41,7 @@ test_dataset = ds['test']
 val_dataset = ds['validation']
 
 # Data path for the image
-DATAPATH = "/data/dipshres/Ilab-MedVQA/Slake1.0"
+DATAPATH = os.environ.get("SLAKE_DIR", "./data/slake")  # folder containing Slake1.0 imgs/
 
 # image path
 IMAGEPATH = os.path.join(DATAPATH, "imgs")

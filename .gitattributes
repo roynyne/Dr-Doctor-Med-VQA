@@ -1,0 +1,7 @@
+# Keep line endings as LF in the repo (the project was written on macOS/Linux).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pth binary

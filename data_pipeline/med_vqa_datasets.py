@@ -39,6 +39,11 @@ class MedVQADataset(Dataset):
 
         #  Get the answer label from ans2label mapping
         answer_enc = torch.tensor(self.ans2label.get(answer, -1) ) # Using -1 for unknown answers
+        
+        # NEW -1 Handle unknown answers by skipping
+        if answer_enc.item() == -1:
+            print(f"[Warning] Skipping sample with unknown answer: '{answer}'")
+            return self.__getitem__((index + 1) % len(self))  # Try the next item in the dataset
 
         return {
             "image": image,  # (1, 224, 224)
