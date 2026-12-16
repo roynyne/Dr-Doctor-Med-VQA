@@ -146,9 +146,14 @@ The dataset includes the training split, so treat these figures as indicative.
 
 ## Training from scratch (GPU)
 
-1. Download [VQA-RAD](https://osf.io/89kps/) into `data/vqa/` (`question-answer.json` plus an `image/` folder).
-2. `pip install -r requirement.txt` (the original CUDA environment).
-3. `python train.py`
+`train.py` trains the final model on SLAKE (English questions only, 10 epochs).
+
+1. Download [SLAKE](https://huggingface.co/datasets/BoKelvin/SLAKE) into `data/slake/` (unzip `imgs.zip` so you have `data/slake/imgs/`).
+2. Copy `train.json` to `train_valid.json` and `validation.json` to `validate_valid.json`. The team trained on cleaned copies with these names; the cleaning script was not kept, so the plain files are the closest substitute.
+3. `pip install -r requirement.txt` (the original CUDA environment).
+4. `python train.py`
+
+To train on VQA-RAD instead, put it in `data/vqa/` (`question-answer.json` plus an `image/` folder) and switch to the commented-out VQA-RAD block at the bottom of `train.py`.
 
 ## Team
 
