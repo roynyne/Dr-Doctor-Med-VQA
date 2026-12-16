@@ -132,7 +132,7 @@ The checkpoints are too large for git. Download them from the [Releases page](..
 | Model | File | Put it in | Notes |
 |---|---|---|---|
 | `slake` (default) | `medvqa_epoch_10.pth` (489 MB) | `backend/saved_model/` | Final model, SLAKE, 228 answers; also used by the backend |
-| `vqarad` | `medvqa_epoch_20_withoutgc.pth` (500 MB) | `models/` | Earlier model, VQA-RAD; answer labels recovered (see below) |
+| `vqarad` | `medvqa_epoch_20_withoutgc.pth` (489 MB) | `models/` | Earlier model, VQA-RAD; answer labels recovered (see below) |
 
 ### Note on the VQA-RAD answer labels
 The original `label2ans.json` doesn't match the label order the VQA-RAD checkpoint was trained with. The order was built from
