@@ -19,6 +19,10 @@ Built as the **UTS 36105 iLab Capstone** (Autumn 2025) by a four-person team. Th
                                                   └─► Grad-CAM on ResNet layer4 ─► heatmap overlay
 ```
 
+The team's diagram of the baseline model. The final model keeps this design but swaps VGG-16 for ResNet-18:
+
+![Baseline architecture: VGG-16 and PubMedBERT features concatenated, then a dense layer picks the answer](docs/architecture_baseline_vgg16.png)
+
 | Part | Code |
 |---|---|
 | Image encoder: ResNet-18, first conv adapted to 1-channel scans | [model/image_encoder.py](model/image_encoder.py) |
@@ -39,6 +43,14 @@ Validation accuracy on the SLAKE dataset:
 | **ResNet-18 + PubMedBERT, concatenation fusion (selected)** | **77.97%** |
 | ResNet-18 + soft-attention fusion | 75.50% |
 | ResNet-50 + multi-head attention | ~17–18% (did not converge) |
+
+Training curves from the team's experiment logs (10 epochs). Both concatenation models learn steadily, while the
+multi-head-attention runs stay flat below 20% accuracy:
+
+<p>
+  <img src="docs/training_accuracy_curves.png" alt="Training accuracy per epoch for four model variants" width="49%">
+  <img src="docs/training_loss_curves.png" alt="Training loss per epoch for four model variants" width="49%">
+</p>
 
 **Re-checked in 2026:** the selected model's saved checkpoint, run on SLAKE's official English splits:
 
@@ -66,6 +78,12 @@ That example comes from the earlier VQA-RAD checkpoint, but the final SLAKE mode
 
 Here it answers "Left" when the abnormality is on the right, and its attention falls below the brain. Even at about 76%
 accuracy, the model often isn't looking where a radiologist would.
+
+The same thing showed up during the project. In this pair from the team's final presentation, both heatmaps come with
+the same scan, the same question and the same answer ("No"), yet one spreads over the brain and the other sits at the
+bottom edge of the skull:
+
+![Two Grad-CAM heatmaps for "Are regions of the brain infarcted?", both answering No, with attention in different places](docs/gradcam_brain_two_heatmaps.png)
 
 Other observed limitations:
 - ResNet's final feature map is only 7×7, so heatmaps are coarse. Next steps would be an earlier layer or Grad-CAM++.
@@ -169,10 +187,14 @@ final model on SLAKE's held-out test set (76.4%), recovered the VQA-RAD model's 
 regions render blue instead of red.
 
 The web app, AI agent (Gemini) and organ segmentation (PSPNet) were part of the wider project and are not in this
-repository.
+repository. The first user interface was a Streamlit prototype:
+
+![Streamlit prototype: upload a chest X-ray, ask "where is the problem?", get the answer "Lungs"](docs/streamlit_prototype.jpg)
 
 ## Data and references
 - `examples/synpic*.jpg` are from VQA-RAD: Lau et al., *A dataset of clinically generated visual questions
   and answers about radiology images*, Scientific Data, 2018. Images originate from MedPix.
 - `examples/slake_*.jpg` are from SLAKE: Liu et al., *SLAKE: A Semantically-Labeled Knowledge-Enhanced Dataset for Medical VQA*, ISBI 2021.
 - Grad-CAM: Selvaraju et al., ICCV 2017.
+- The architecture diagram, training curves, brain heatmap pair and Streamlit screenshot in `docs/` come from the
+  team's 2025 project presentations.
