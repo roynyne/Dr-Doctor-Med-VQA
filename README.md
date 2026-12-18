@@ -127,12 +127,12 @@ Output: the top 3 answers with probabilities, plus a figure (scan | Grad-CAM) sa
 PubMedBERT and the ResNet-18 ImageNet weights (about 500 MB).
 
 ### Model weights
-The checkpoints are too large for git. Download them from the [Releases page](../../releases):
+The checkpoints are too large for git, so they're attached to the [v1.0 release](../../releases/tag/v1.0) (SHA-256 checksums are in the release notes):
 
 | Model | File | Put it in | Notes |
 |---|---|---|---|
-| `slake` (default) | `medvqa_epoch_10.pth` (489 MB) | `backend/saved_model/` | Final model, SLAKE, 228 answers; also used by the backend |
-| `vqarad` | `medvqa_epoch_20_withoutgc.pth` (489 MB) | `models/` | Earlier model, VQA-RAD; answer labels recovered (see below) |
+| `slake` (default) | [`medvqa_epoch_10.pth`](../../releases/download/v1.0/medvqa_epoch_10.pth) (489 MB) | `backend/saved_model/` | Final model, SLAKE, 228 answers; also used by the backend |
+| `vqarad` | [`medvqa_epoch_20_withoutgc.pth`](../../releases/download/v1.0/medvqa_epoch_20_withoutgc.pth) (489 MB) | `models/` | Earlier model, VQA-RAD; answer labels recovered (see below) |
 
 ### Note on the VQA-RAD answer labels
 The original `label2ans.json` doesn't match the label order the VQA-RAD checkpoint was trained with. The order was built from
